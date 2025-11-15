@@ -1,0 +1,50 @@
+version: '3.8'
+services:
+  # The Node.js/Express API Server
+  server:
+    build:
+      context: ./server # Path to the server's Dockerfile
+    container_name: number-tree-server
+    ports:
+      - '4000:4000' # Expose port 4000 to your computer
+    volumes:
+      - ./server/src:/app/src # Sync your local code for live reload
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/number-tree
+      - JWT_SECRET=YOUR_SECRET_KEY_REPLACE_ME
+    depends_on:
+      - mongo # This server needs the database to be running
+    networks:
+      - app-network
+
+  # The MongoDB Database
+  mongo:
+    image: mongo:latest
+    container_name: number-tree-db
+    ports:
+      - '27017:27017' # Expose the DB port (optional, good for debugging)
+    volumes:
+      - mongo-data:/data/db # Persist data
+    networks:
+      - app-network
+
+  # The React Client (we will add this later, but good to have)
+  client:
+    build:
+      context: ./client
+    container_name: number-tree-client
+    ports:
+      - '5173:5173' # Vite's default port
+    volumes:
+      - ./client/src:/app/src
+    depends_on:
+      - server # Client needs the server
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
